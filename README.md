@@ -31,9 +31,9 @@ link test sent to VSI C on the node, and MMS builds the result.
 
 ## Status
 
-**Released: [v1.4.21-vms2](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms2)** (IA64 and
-x86-64 on [v1.4.21-vms1](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms1)). **Next: v1.4.21-vms3** for
-x86-64 and Alpha (IA64 follows when its build node is reachable), the same code with one fix: `m4 --help > file`
+**Released: [v1.4.21-vms3](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms3)** for
+x86-64 and Alpha (IA64 stays on [v1.4.21-vms1](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms1)
+until its build node is reachable), the same code as vms2 with one fix: `m4 --help > file`
 (or `PIPE m4 ... > file`, `DEFINE/USER SYS$OUTPUT`, a batch log) no longer writes one record per
 character. The C RTL writes each unbuffered `putc`/`fputc`/small `fwrite` on stdout and stderr as its
 own record; `vms_crtl_init.c` now sets `DECC$STDIO_CTX_EOL`, so the RTL writes a record per line (a site can
@@ -47,7 +47,7 @@ character). m4's processed output was always fine.
 | Smoke test (expansion, `eval`, `include`, diversions, `syscmd`/`esyscmd` with DCL, output as lines, error status) | 9/9 (vms1) | 9/9 | 9/9 |
 | `m4 --help` redirected to a file: whole-line records | not yet | 64 records | 64 records |
 | Kit install, run from the kit, remove | clean (vms1) | clean (installed over vms1 on a node where Bison requires M4, so the removal was refused; see below) | clean |
-| PCSI kit | `ISSINOHO-I64VMS-M4-V0104-21E1-1.PCSI` | `ISSINOHO-X86VMS-M4-V0104-21E3-1.PCSI` | `ISSINOHO-AXPVMS-M4-V0104-21E3-1.PCSI` (vms2 was `...21E2-1`) |
+| PCSI kit | [v1.4.21-vms1](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms1): `ISSINOHO-I64VMS-M4-V0104-21E1-1.PCSI` | [v1.4.21-vms3](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms3): `ISSINOHO-X86VMS-M4-V0104-21E3-1.PCSI` | [v1.4.21-vms3](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms3): `ISSINOHO-AXPVMS-M4-V0104-21E3-1.PCSI` (vms2 was `...21E2-1`) |
 
 The Alpha is built with VSI C V7.4-002 (informational messages only: 99 `%CC-I-QUESTCOMPARE`, no
 warnings or errors). Its `config.h` is the IA64-derived one, checked by compiling, linking and
