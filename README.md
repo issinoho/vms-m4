@@ -31,24 +31,29 @@ link test sent to VSI C on the node, and MMS builds the result.
 
 ## Status
 
-**Released: [v1.4.21-vms1](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms1).**
+**Released: [v1.4.21-vms2](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms2)** (IA64 and
+x86-64 on [v1.4.21-vms1](https://github.com/issinoho/vms-m4/releases/tag/v1.4.21-vms1)). **Next: v1.4.21-vms3** for
+x86-64 and Alpha (IA64 follows when its build node is reachable), the same code with one fix: `m4 --help > file`
+(or `PIPE m4 ... > file`, `DEFINE/USER SYS$OUTPUT`, a batch log) no longer writes one record per
+character. The C RTL writes each unbuffered `putc`/`fputc`/small `fwrite` on stdout and stderr as its
+own record; `vms_crtl_init.c` now sets `DECC$STDIO_CTX_EOL`, so the RTL writes a record per line (a site can
+still override it with the logical name). `m4 --help > file` is 64 records, not 598 (534 of them one
+character). m4's processed output was always fine.
 
-| | IA64 (OpenVMS V8.4-2L3, VSI C 7.4) | x86-64 (OpenVMS E9.2-4, VSI C 7.7) |
-|---|---|---|
-| VSI C configure answers (identical on both) | yes | yes |
-| Builds | yes | yes |
-| Smoke test (expansion, `eval`, `include`, diversions, `syscmd`/`esyscmd` with DCL, output as lines, error status) | 9/9 | 9/9 |
-| Kit install, run from the kit, remove | clean | clean |
-| PCSI kit (`M4`, `V1.4-21E1`) | `ISSINOHO-I64VMS-M4-V0104-21E1-1.PCSI` | `ISSINOHO-X86VMS-M4-V0104-21E1-1.PCSI` |
+| | IA64 (OpenVMS V8.4-2L3, VSI C 7.4) | x86-64 (OpenVMS E9.2-4, VSI C 7.7) | Alpha (OpenVMS V8.4-2L2, VSI C V7.4-002) |
+|---|---|---|---|
+| VSI C configure answers (Alpha shares the IA64-derived `config.h`) | yes | yes | shared (see `overlay/vms/config/vms-manual.site`) |
+| Builds | yes (vms1) | yes (vms3) | yes (vms3) |
+| Smoke test (expansion, `eval`, `include`, diversions, `syscmd`/`esyscmd` with DCL, output as lines, error status) | 9/9 (vms1) | 9/9 | 9/9 |
+| `m4 --help` redirected to a file: whole-line records | not yet | 64 records | 64 records |
+| Kit install, run from the kit, remove | clean (vms1) | clean (installed over vms1 on a node where Bison requires M4, so the removal was refused; see below) | clean |
+| PCSI kit | `ISSINOHO-I64VMS-M4-V0104-21E1-1.PCSI` | `ISSINOHO-X86VMS-M4-V0104-21E3-1.PCSI` | `ISSINOHO-AXPVMS-M4-V0104-21E3-1.PCSI` (vms2 was `...21E2-1`) |
 
-**Alpha (v1.4.21-vms2, a dedicated Alpha release; IA64 and x86-64 stay on vms1):** built on
-OpenVMS Alpha V8.4-2L2 with VSI C V7.4-002 (informational messages only: 99
-`%CC-I-QUESTCOMPARE`, no warnings or errors); DCL smoke test 9/9; kit
-`ISSINOHO-AXPVMS-M4-V0104-21E2-1.PCSI`. The Alpha shares the IA64-derived `config.h`, checked
-by compiling, linking and preprocessing all 549 test programs of the IA64 configure run on the
-node (same verdict for every one) plus a run-time probe; see `overlay/vms/config/vms-manual.site`.
-m4's own test suite needs GNV, which the Alpha node does not have, so only the smoke test runs
-there.
+The Alpha is built with VSI C V7.4-002 (informational messages only: 99 `%CC-I-QUESTCOMPARE`, no
+warnings or errors). Its `config.h` is the IA64-derived one, checked by compiling, linking and
+preprocessing all 549 test programs of the IA64 configure run on the node (same verdict for every
+one) plus a run-time probe. m4's own test suite needs GNV, which the Alpha node does not have, so only
+the smoke test runs there.
 
 **Requirements:** OpenVMS IA64, x86-64 or Alpha with VSI C and MMS (tested on IA64 V8.4-2L3
 with VSI C 7.4, x86-64 E9.2-4 with VSI C 7.7, and Alpha V8.4-2L2 with VSI C V7.4-002). On the
@@ -77,7 +82,7 @@ the release's `SHA256SUMS`. A kit downloaded through a non-VMS system loses its 
 format, so restore that first, then install it:
 
 ```
-$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-M4-V0104-21E1-1.PCSI
+$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-M4-V0104-21E3-1.PCSI
 $ PRODUCT INSTALL M4 /PRODUCER=ISSINOHO /SOURCE=dev:[dir]
 $ @M4$ROOT:[000000]M4$SETUP.COM
 ```
@@ -121,7 +126,7 @@ tools/kit.sh ia64           # PCSI kit -> out/kits/
 
 1. m4's own test suite under GNV, as for grep and sed.
 2. Offer patch 0007 (`syscmd`/`esyscmd` on VMS) to m4, and the gnulib fixes to gnulib.
-3. ~~A port to OpenVMS **Alpha**.~~ Done: see Status (Alpha kit, patch level 2).
+3. ~~A port to OpenVMS **Alpha**.~~ Done: see Status (Alpha kit).
 
 ## The family
 

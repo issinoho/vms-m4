@@ -50,8 +50,8 @@ file covers the rules and the pitfalls.
   to the work directory). `vms.sh` is vms-grep's (it retries a command that never started).
 - DCL: compare architecture names with `.EQS.`, never `.EQ.` (integer compare: every name
   equals every other). `build.com` upper-cases `F$GETSYI("ARCH_NAME")` and accepts ALPHA.
-- The AXPVMS kit has its own README (`README_AXPVMS.VMS`). Patch level 2 is the Alpha kit;
-  the x86-64 and IA64 kits stay on 1.
+- The AXPVMS kit has its own README (`README_AXPVMS.VMS`). Since patch level 3 all
+  architectures share one level (IA64 builds were skipped for vms3: node unreachable).
 - Alpha has no GNV and no Perl: smoke test only (m4's upstream suite needs GNV).
 - Configuration: the Alpha uses the shared IA64-derived `config.h`, justified by a compile
   and link probe run on the node; see the Alpha note in `overlay/vms/config/vms-manual.site`.
@@ -94,6 +94,9 @@ MMS does not track compiler flags: after changing `ccflags.txt` or `CFLAGS` in
 - **`sftp put -r` into an existing directory nests a copy**; push.sh uploads file by file.
 - **Run `tools/prepare.sh` after every change to `patches/` or `overlay/`.** build.sh and
   kit.sh push whatever is in `staging/`; forgetting this once shipped a stale kit.
+- **`DECC$STDIO_CTX_EOL`** is enabled in `vms_crtl_init.c`: without it the CRTL writes each
+  unbuffered `putc`/`fputc`/small `fwrite` on stdout/stderr as its own record, so `m4 --help > file`
+  gave one record per character.
 - **stdout on VMS is often record-oriented** (terminal, `/OUTPUT` log, mailbox). The CRTL
   turns each `fwrite` item into a record (the sed and grep ports write with `putc`), and a host-side
   `grep` treats output containing a NUL as binary (use `grep -a`).
